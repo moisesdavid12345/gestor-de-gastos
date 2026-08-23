@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0b1120;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .app {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        /* ENCABEZADO */
+
+        header {
+            background: linear-gradient(135deg, #111827, #172554);
+            border: 1px solid #1e40af;
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        /* ESTADÍSTICAS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: #111827;
+            border: 1px solid #1f2937;
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .stat span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 26px;
+            margin-top: 7px;
+            color: #38bdf8;
+        }
+
+        /* FORMULARIO */
+
+        .panel {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            margin-bottom: 18px;
+            color: white;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: 1fr 150px 150px 110px;
+            gap: 10px;
+        }
+
+        input,
+        select {
+            background: #0b1120;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 13px;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #38bdf8;
+        }
+
+        #agregar {
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #agregar:hover {
+            background: #1d4ed8;
+        }
+
+        /* FILTROS */
+
+        .barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .barra h2 {
+            color: white;
+        }
+
+        .filtros {
+            display: flex;
+            gap: 7px;
+        }
+
+        .filtro {
+            border: none;
+            background: #1e293b;
+            color: #94a3b8;
+            padding: 9px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .filtro.activo {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* TAREAS */
+
+        #lista {
+            list-style: none;
+        }
+
+        .tarea {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-left: 4px solid #2563eb;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tarea.completada {
+            border-left-color: #22c55e;
+            opacity: 0.7;
+        }
+
+        .tarea-info {
+            flex: 1;
+        }
+
+        .tarea-nombre {
+            font-weight: bold;
+            font-size: 16px;
+            color: #f8fafc;
+            margin-bottom: 7px;
+        }
+
+        .tarea.completada .tarea-nombre {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .datos {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .etiqueta {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 5px;
+            background: #1e293b;
+            color: #94a3b8;
+        }
+
+        .alta {
+            background: #451a1a;
+            color: #fca5a5;
+        }
+
+        .media {
+            background: #422006;
+            color: #fdba74;
+        }
+
+        .baja {
+            background: #052e16;
+            color: #86efac;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 7px;
+        }
+
+        .acciones button {
+            border: none;
+            padding: 9px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .btn-completar {
+            background: #15803d;
+        }
+
+        .btn-eliminar {
+            background: #b91c1c;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .formulario {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            #agregar {
+                padding: 13px;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px 10px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .barra {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .tarea {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .acciones button {
+                flex: 1;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- ENCABEZADO -->
+
+    <header>
+
+        <div class="logo">⚡</div>
+
+        <h1>TaskZone</h1>
+
+        <p>
+            Organiza tus tareas, cumple tus objetivos y mantén el control.
+        </p>
+
+    </header>
+
+
+    <!-- ESTADÍSTICAS -->
+
+    <section class="stats">
+
+        <div class="stat">
+            <span>TOTAL</span>
+            <strong id="total">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>PENDIENTES</span>
+            <strong id="pendientes">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>COMPLETADAS</span>
+            <strong id="completadas">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>PROGRESO</span>
+            <strong id="progreso">0%</strong>
+        </div>
+
+    </section>
+
+
+    <!-- AGREGAR TAREA -->
+
+    <section class="panel">
+
+        <h2>+ Nueva tarea</h2>
+
+        <div class="formulario">
+
+            <input
+                type="text"
+                id="tarea"
+                placeholder="¿Qué necesitas hacer?"
+            >
+
+            <select id="prioridad">
+
+                <option value="alta">
+                    🔴 Alta
+                </option>
+
+                <option value="media" selected>
+                    🟠 Media
+                </option>
+
+                <option value="baja">
+                    🟢 Baja
+                </option>
+
+            </select>
+
+            <select id="categoria">
+
+                <option value="Estudio">
+                    📚 Estudio
+                </option>
+
+                <option value="Trabajo">
+                    💼 Trabajo
+                </option>
+
+                <option value="Personal">
+                    👤 Personal
+                </option>
+
+                <option value="Proyecto">
+                    💻 Proyecto
+                </option>
+
+                <option value="Otros">
+                    📌 Otros
+                </option>
+
+            </select>
+
+            <button id="agregar">
+                AGREGAR
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- LISTA -->
+
+    <section>
+
+        <div class="barra">
+
+            <h2>Mis tareas</h2>
+
+            <div class="filtros">
+
+                <button
+                    class="filtro activo"
+                    data-filtro="todas">
+                    Todas
+                </button>
+
+                <button
+                    class="filtro"
+                    data-filtro="pendientes">
+                    Pendientes
+                </button>
+
+                <button
+                    class="filtro"
+                    data-filtro="completadas">
+                    Completadas
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <ul id="lista"></ul>
+
+        <div
+            class="vacio"
+            id="vacio">
+
+            ⚡ No tienes tareas pendientes.
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    // ================================
+    // DATOS
+    // ================================
+
+    let tareas =
+        JSON.parse(
+            localStorage.getItem("taskzone")
+        ) || [];
+
+    let filtroActual = "todas";
+
+
+    // ================================
+    // ELEMENTOS
+    // ================================
+
+    const tareaInput =
+        document.getElementById("tarea");
+
+    const prioridadInput =
+        document.getElementById("prioridad");
+
+    const categoriaInput =
+        document.getElementById("categoria");
+
+    const agregar =
+        document.getElementById("agregar");
+
+    const lista =
+        document.getElementById("lista");
+
+
+    // ================================
+    // AGREGAR
+    // ================================
+
+    agregar.addEventListener(
+        "click",
+        agregarTarea
+    );
+
+
+    tareaInput.addEventListener(
+        "keypress",
+        function(e) {
+
+            if (e.key === "Enter") {
+                agregarTarea();
+            }
+
+        }
+    );
+
+
+    function agregarTarea() {
+
+        const nombre =
+            tareaInput.value.trim();
+
+
+        if (nombre === "") {
+
+            alert(
+                "Escribe una tarea primero."
+            );
+
+            return;
+
+        }
+
+
+        const nuevaTarea = {
+
+            id: Date.now(),
+
+            nombre: nombre,
+
+            prioridad:
+                prioridadInput.value,
+
+            categoria:
+                categoriaInput.value,
+
+            completada: false
+
+        };
+
+
+        tareas.push(nuevaTarea);
+
+
+        guardar();
+
+
+        tareaInput.value = "";
+
+
+        mostrar();
+
+    }
+
+
+    // ================================
+    // MOSTRAR
+    // ================================
+
+    function mostrar() {
+
+        lista.innerHTML = "";
+
+
+        const filtradas =
+            tareas.filter(
+                function(tarea) {
+
+                    if (
+                        filtroActual ===
+                        "pendientes"
+                    ) {
+
+                        return !tarea.completada;
+
+                    }
+
+
+                    if (
+                        filtroActual ===
+                        "completadas"
+                    ) {
+
+                        return tarea.completada;
+
+                    }
+
+
+                    return true;
+
+                }
+            );
+
+
+        document.getElementById(
+            "vacio"
+        ).style.display =
+            filtradas.length === 0
+            ? "block"
+            : "none";
+
+
+        filtradas
+            .slice()
+            .reverse()
+            .forEach(
+                function(tarea) {
+
+                    const li =
+                        document.createElement(
+                            "li"
+                        );
+
+
+                    li.className = "tarea";
+
+
+                    if (tarea.completada) {
+
+                        li.classList.add(
+                            "completada"
+                        );
+
+                    }
+
+
+                    li.innerHTML = `
+
+                        <div class="tarea-info">
+
+                            <div class="tarea-nombre">
+                                ${tarea.nombre}
+                            </div>
+
+                            <div class="datos">
+
+                                <span class="etiqueta ${tarea.prioridad}">
+                                    ${tarea.prioridad.toUpperCase()}
+                                </span>
+
+                                <span class="etiqueta">
+                                    ${tarea.categoria}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="acciones">
+
+                            <button
+                                class="btn-completar"
+                                onclick="
+                                cambiarEstado(
+                                    ${tarea.id}
+                                )">
+
+                                ${
+                                    tarea.completada
+                                    ? "↩"
+                                    : "✓"
+                                }
+
+                            </button>
+
+
+                            <button
+                                class="btn-eliminar"
+                                onclick="
+                                eliminarTarea(
+                                    ${tarea.id}
+                                )">
+
+                                🗑
+
+                            </button>
+
+                        </div>
+
+                    `;
+
+
+                    lista.appendChild(li);
+
+                }
+            );
+
+
+        actualizarEstadisticas();
+
+    }
+
+
+    // ================================
+    // COMPLETAR
+    // ================================
+
+    function cambiarEstado(id) {
+
+        tareas =
+            tareas.map(
+                function(tarea) {
+
+                    if (
+                        tarea.id === id
+                    ) {
+
+                        tarea.completada =
+                            !tarea.completada;
+
+                    }
+
+                    return tarea;
+
+                }
+            );
+
+
+        guardar();
+
+        mostrar();
+
+    }
+
+
+    // ================================
+    // ELIMINAR
+    // ================================
+
+    function eliminarTarea(id) {
+
+        tareas =
+            tareas.filter(
+                function(tarea) {
+
+                    return tarea.id !== id;
+
+                }
+            );
+
+
+        guardar();
+
+        mostrar();
+
+    }
+
+
+    // ================================
+    // ESTADÍSTICAS
+    // ================================
+
+    function actualizarEstadisticas() {
+
+        const total =
+            tareas.length;
+
+
+        const completadas =
+            tareas.filter(
+                function(tarea) {
+
+                    return tarea.completada;
+
+                }
+            ).length;
+
+
+        const pendientes =
+            total - completadas;
+
+
+        const porcentaje =
+            total === 0
+            ? 0
+            : Math.round(
+                (completadas / total) * 100
+            );
+
+
+        document.getElementById(
+            "total"
+        ).textContent = total;
+
+
+        document.getElementById(
+            "pendientes"
+        ).textContent = pendientes;
+
+
+        document.getElementById(
+            "completadas"
+        ).textContent = completadas;
+
+
+        document.getElementById(
+            "progreso"
+        ).textContent =
+            porcentaje + "%";
+
+    }
+
+
+    // ================================
+    // FILTROS
+    // ================================
+
+    document
+        .querySelectorAll(".filtro")
+        .forEach(
+            function(boton) {
+
+                boton.addEventListener(
+                    "click",
+                    function() {
+
+                        document
+                            .querySelectorAll(
+                                ".filtro"
+                            )
+                            .forEach(
+                                function(btn) {
+
+                                    btn.classList
+                                        .remove(
+                                            "activo"
+                                        );
+
+                                }
+                            );
+
+
+                        boton.classList.add(
+                            "activo"
+                        );
+
+
+                        filtroActual =
+                            boton.dataset.filtro;
+
+
+                        mostrar();
+
+                    }
+                );
+
+            }
+        );
+
+
+    // ================================
+    // GUARDAR
+    // ================================
+
+    function guardar() {
+
+        localStorage.setItem(
+            "taskzone",
+            JSON.stringify(tareas)
+        );
+
+    }
+
+
+    // ================================
+    // INICIAR
+    // ================================
+
+    mostrar();
+
+</script>
+
+</body>
+</html>
